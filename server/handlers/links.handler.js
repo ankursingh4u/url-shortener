@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const { isbot } = require("isbot");
 const URL = require("node:url");
 const dns = require("node:dns");
+const crypto = require("node:crypto");
 
 const validators = require("./validators.handler");
 const map = require("../utils/map.json");
@@ -15,6 +16,34 @@ const env = require("../env");
 
 const CustomError = utils.CustomError;
 const dnsLookup = promisify(dns.lookup);
+
+// anonymously-created links have no account, so a random per-link secret
+// takes the place of account ownership for later edit/delete/stats access
+function generateLinkSecret() {
+  return crypto.randomBytes(20).toString("hex");
+}
+
+function safeEqual(a, b) {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function getProvidedSecret(req) {
+  return (req.body && req.body.secret) || (req.query && req.query.secret) || null;
+}
+
+// an authenticated owner (or admin) can always manage their link;
+// an anonymous link (no user_id) can be managed by whoever holds its secret
+function isAuthorized(link, req) {
+  if (req.user && (req.user.admin || link.user_id === req.user.id)) return true;
+  if (!link.user_id && link.secret) {
+    const provided = getProvidedSecret(req);
+    if (provided && safeEqual(provided, link.secret)) return true;
+  }
+  return false;
+}
 
 async function get(req, res) {
   const { limit, skip } = req.context;
@@ -104,6 +133,7 @@ async function create(req, res) {
   
   const tasks = await Promise.all([
     reuse &&
+      req.user &&
       query.link.find({
         target,
         user_id: req.user.id,
@@ -134,6 +164,7 @@ async function create(req, res) {
 
   // Create new link
   const address = customurl || tasks[2];
+  const secret = req.user ? null : generateLinkSecret();
   const link = await query.link.create({
     password,
     address,
@@ -141,34 +172,36 @@ async function create(req, res) {
     description,
     target,
     expire_in,
-    user_id: req.user && req.user.id
+    user_id: req.user && req.user.id,
+    secret
   });
 
   link.domain = fetched_domain?.address;
-  
+
   if (req.isHTML) {
     res.setHeader("HX-Trigger", "reloadMainTable");
     const shortURL = utils.getShortURL(link.address, link.domain);
     return res.render("partials/shortener", {
-      link: shortURL.link, 
+      link: shortURL.link,
       url: shortURL.url,
+      id: link.uuid,
+      secret: link.secret,
     });
   }
-  
+
   return res
     .status(201)
     .send(utils.sanitize.link({ ...link }));
 }
 
 async function edit(req, res) {
-  const link = await query.link.find({
-    uuid: req.params.id,
-    ...(!req.user.admin && { user_id: req.user.id })
-  });
+  const authLink = await query.link.findAuth({ uuid: req.params.id });
 
-  if (!link) {
+  if (!authLink || !isAuthorized(authLink, req)) {
     throw new CustomError("Link was not found.");
   }
+
+  const link = await query.link.find({ uuid: req.params.id });
 
   let isChanged = false;
   [
@@ -347,9 +380,14 @@ async function editAdmin(req, res) {
 };
 
 async function remove(req, res) {
+  const authLink = await query.link.findAuth({ uuid: req.params.id });
+
+  if (!authLink || !isAuthorized(authLink, req)) {
+    throw new CustomError("Link was not found.");
+  }
+
   const { error, isRemoved, link } = await query.link.remove({
-    uuid: req.params.id,
-    ...(!req.user.admin && { user_id: req.user.id })
+    uuid: req.params.id
   });
 
   if (!isRemoved) {
@@ -530,7 +568,7 @@ async function redirect(req, res, next) {
 
   // 7. Create link visit
   const isBot = isbot(req.headers["user-agent"]);
-  if (link.user_id && !isBot) {
+  if (!isBot) {
     queue.visit.add({
       userAgent: req.headers["user-agent"],
       ip: req.ip,
@@ -562,15 +600,13 @@ async function redirectProtected(req, res) {
   }
 
   // 4. Create visit
-  if (link.user_id) {
-    queue.visit.add({
-      userAgent: req.headers["user-agent"],
-      ip: req.ip,
-      country: req.get("cf-ipcountry"),
-      referrer: req.get("Referrer"),
-      link
-    });
-  }
+  queue.visit.add({
+    userAgent: req.headers["user-agent"],
+    ip: req.ip,
+    country: req.get("cf-ipcountry"),
+    referrer: req.get("Referrer"),
+    link
+  });
 
   // 5. Send target
   if (req.isHTML) {
@@ -608,13 +644,20 @@ async function redirectCustomDomainHomepage(req, res, next) {
 };
 
 async function stats(req, res) {
-  const { user } = req;
   const uuid = req.params.id;
 
-  const link = await query.link.find({
-    ...(!user.admin && { user_id: user.id }),
-    uuid
-  });
+  const authLink = await query.link.findAuth({ uuid });
+
+  if (!authLink || !isAuthorized(authLink, req)) {
+    if (req.isHTML) {
+      res.setHeader("HX-Redirect", "/404");
+      res.status(200).send("");
+      return;
+    }
+    throw new CustomError("Link could not be found.");
+  }
+
+  const link = await query.link.find({ uuid });
 
   if (!link) {
     if (req.isHTML) {

@@ -71,6 +71,12 @@ function stats(req, res) {
   });
 }
 
+function myLinks(req, res) {
+  res.render("my_links", {
+    title: "My Links"
+  });
+}
+
 async function banned(req, res) {
   res.render("banned", {
     title: "Banned link",
@@ -325,6 +331,7 @@ module.exports = {
   linkEditAdmin,
   login,
   logout,
+  myLinks,
   notFound,
   report,
   resetPassword,

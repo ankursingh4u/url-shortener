@@ -47,7 +47,7 @@ router.patch(
   "/:id",
   locals.viewTemplate("partials/links/edit"),
   asyncHandler(auth.apikey),
-  asyncHandler(auth.jwt),
+  asyncHandler(auth.jwtLoose),
   locals.editLink,
   validators.editLink,
   asyncHandler(helpers.verify),
@@ -70,7 +70,7 @@ router.delete(
   "/:id",
   locals.viewTemplate("partials/links/dialog/delete"),
   asyncHandler(auth.apikey),
-  asyncHandler(auth.jwt),
+  asyncHandler(auth.jwtLoose),
   validators.deleteLink,
   asyncHandler(helpers.verify),
   asyncHandler(link.remove)
@@ -91,7 +91,7 @@ router.get(
   "/:id/stats",
   locals.viewTemplate("partials/stats"),
   asyncHandler(auth.apikey),
-  asyncHandler(auth.jwt),
+  asyncHandler(auth.jwtLoose),
   validators.getStats,
   asyncHandler(helpers.verify),
   asyncHandler(link.stats)

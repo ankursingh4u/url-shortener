@@ -1,24 +1,38 @@
 <main>
-  <div id="shorturl">
+  <div id="shorturl" data-anon-id="{{id}}" data-anon-secret="{{secret}}">
     {{#if link}}
       <div class="clipboard">
-        <button 
+        <button
           type="button"
-          aria-label="Copy" 
-          hx-on:click="handleShortURLCopyLink(this);" 
+          aria-label="Copy"
+          hx-on:click="handleShortURLCopyLink(this);"
           data-url="{{url}}"
         >
         {{> icons/copy}}
         </button>
         {{> icons/check}}
       </div>
-      <h1 
-        class="link" 
-        hx-on:click="handleShortURLCopyLink(this);" 
+      <h1
+        class="link"
+        hx-on:click="handleShortURLCopyLink(this);"
         data-url="{{url}}"
       >
         {{link}}
       </h1>
+      {{#if secret}}
+        <div class="myk-actions">
+          <button type="button" class="myk-btn" onclick="toggleInlineQR('anon-qr-{{id}}', '{{url}}')">
+            {{> icons/qrcode}} QR code
+          </button>
+          <a class="myk-btn" href="/stats?id={{id}}&secret={{secret}}">
+            {{> icons/chart}} Stats
+          </a>
+          <a class="myk-btn" href="/my-links">
+            My Links
+          </a>
+        </div>
+        <div id="anon-qr-{{id}}" class="qr-inline"></div>
+      {{/if}}
     {{/if}}
     {{#unless link}}
         <h1>Cut your links <span>shorter</span>.</h1>

@@ -28,7 +28,11 @@ function config(req, res, next) {
   res.locals.server_cname_address = env.SERVER_CNAME_ADDRESS;
   res.locals.disallow_registration = env.DISALLOW_REGISTRATION;
   res.locals.disallow_login_form = env.DISALLOW_LOGIN_FORM;
-  res.locals.login_disabled = env.DISALLOW_LOGIN_FORM && !env.OIDC_ENABLED;
+  // this fork runs fully account-free for visitors: the login/signup button is
+  // always hidden from the public UI, regardless of DISALLOW_LOGIN_FORM/OIDC env
+  // state. The /login route itself is left reachable (by direct URL only) for
+  // the site operator's own moderation access.
+  res.locals.login_disabled = true;
   res.locals.oidc_enabled = env.OIDC_ENABLED;
   res.locals.oidc_button_text = env.OIDC_BUTTON_TEXT;
   res.locals.mail_enabled = env.MAIL_ENABLED;

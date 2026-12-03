@@ -360,3 +360,220 @@ htmx.defineExtension("preload", {
     })
   }
 })
+
+// ---------------------------------------------------------------------------
+// Anonymous link management ("My Links")
+//
+// Anonymous (no-account) visitors get a per-link secret back when they create
+// a short link. We stash {id, secret} pairs in localStorage on this device so
+// the /my-links page can list, show stats for, edit, and delete links the
+// visitor created earlier, without ever requiring login/signup.
+// ---------------------------------------------------------------------------
+
+const ANON_LINKS_KEY = "kuttAnonLinks";
+const ANON_LINKS_MAX = 200;
+
+function getAnonLinks() {
+  try {
+    const links = JSON.parse(localStorage.getItem(ANON_LINKS_KEY) || "[]");
+    return Array.isArray(links) ? links : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function setAnonLinks(links) {
+  try {
+    localStorage.setItem(ANON_LINKS_KEY, JSON.stringify(links.slice(-ANON_LINKS_MAX)));
+  } catch (e) {
+    // localStorage unavailable (private mode, quota, etc.) - nothing we can do
+  }
+}
+
+function saveAnonLink(id, secret) {
+  if (!id || !secret) return;
+  const links = getAnonLinks().filter(l => l.id !== id);
+  links.push({ id, secret });
+  setAnonLinks(links);
+}
+
+function removeAnonLink(id) {
+  setAnonLinks(getAnonLinks().filter(l => l.id !== id));
+}
+
+// stash the secret from a just-created anonymous link into localStorage
+document.body.addEventListener("htmx:afterSettle", function() {
+  const el = document.getElementById("shorturl");
+  if (!el) return;
+  const id = el.dataset.anonId;
+  const secret = el.dataset.anonSecret;
+  if (!id || !secret) return;
+  saveAnonLink(id, secret);
+});
+
+// toggle a QR code inline (no dialog needed, used outside the logged-in dashboard)
+function toggleInlineQR(containerId, url) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (container.classList.contains("open")) {
+    container.classList.remove("open");
+    container.innerHTML = "";
+    return;
+  }
+  container.innerHTML = "";
+  new QRCode(container, {
+    text: url,
+    width: 160,
+    height: 160,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  container.classList.add("open");
+}
+
+function escapeHTML(str) {
+  const div = document.createElement("div");
+  div.textContent = str == null ? "" : String(str);
+  return div.innerHTML;
+}
+
+function renderMyLinkRow(entry, data) {
+  const row = document.createElement("div");
+  row.className = "my-link-row";
+  row.dataset.id = entry.id;
+
+  const qrId = "my-link-qr-" + entry.id;
+
+  row.innerHTML = `
+    <div class="my-link-main">
+      <a class="my-link-url" href="${escapeHTML(data.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(data.link)}</a>
+      <button type="button" class="myk-btn" title="Copy" data-url="${escapeHTML(data.link)}" onclick="handleCopyLink(this)">Copy</button>
+      ${data.password ? '<span class="my-link-badge" title="Password protected">Protected</span>' : ""}
+      <span class="my-link-visits">${data.visit_count} views</span>
+    </div>
+    <div class="my-link-target">&rarr; ${escapeHTML(data.target)}</div>
+    <div class="my-link-actions">
+      <a class="myk-btn" href="/stats?id=${encodeURIComponent(entry.id)}&secret=${encodeURIComponent(entry.secret)}">Stats</a>
+      <button type="button" class="myk-btn my-link-qr-toggle">QR code</button>
+      <button type="button" class="myk-btn my-link-edit-toggle">Edit</button>
+      <button type="button" class="myk-btn my-link-delete">Delete</button>
+    </div>
+    <div id="${qrId}" class="qr-inline"></div>
+    <form class="my-link-edit-form hidden">
+      <label>Target<input type="text" name="target" value="${escapeHTML(data.target)}" /></label>
+      <label>Custom address<input type="text" name="address" placeholder="${escapeHTML(entry.id)}" /></label>
+      <label>Password (leave blank to keep)<input type="password" name="password" autocomplete="new-password" /></label>
+      <label>Expire in<input type="text" name="expire_in" placeholder="e.g. 7 days" /></label>
+      <label>Description<input type="text" name="description" /></label>
+      <button type="submit" class="myk-btn myk-btn-primary">Save changes</button>
+      <p class="my-link-edit-message"></p>
+    </form>
+  `;
+
+  row.querySelector(".my-link-qr-toggle").addEventListener("click", function() {
+    toggleInlineQR(qrId, data.link);
+  });
+
+  row.querySelector(".my-link-edit-toggle").addEventListener("click", function() {
+    row.querySelector(".my-link-edit-form").classList.toggle("hidden");
+  });
+
+  row.querySelector(".my-link-delete").addEventListener("click", function() {
+    if (!window.confirm("Delete this short link? This can't be undone.")) return;
+    fetch("/api/links/" + encodeURIComponent(entry.id), {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ secret: entry.secret })
+    }).then(function(res) {
+      if (res.ok) {
+        removeAnonLink(entry.id);
+        row.remove();
+        maybeShowEmptyMyLinks();
+      } else {
+        window.alert("Could not delete the link. It may have already been removed.");
+      }
+    });
+  });
+
+  row.querySelector(".my-link-edit-form").addEventListener("submit", function(evt) {
+    evt.preventDefault();
+    const form = evt.target;
+    const message = form.querySelector(".my-link-edit-message");
+    const body = {
+      secret: entry.secret,
+      target: form.target.value.trim(),
+      address: form.address.value.trim(),
+      password: form.password.value,
+      expire_in: form.expire_in.value.trim(),
+      description: form.description.value.trim()
+    };
+    fetch("/api/links/" + encodeURIComponent(entry.id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function(res) {
+      return res.json().then(function(json) { return { ok: res.ok, json: json }; });
+    }).then(function(result) {
+      if (!result.ok) {
+        message.textContent = (result.json && result.json.error) || "Could not update the link.";
+        return;
+      }
+      message.textContent = "Updated.";
+      fetchAnonLinkRow(entry).then(function(newRow) {
+        if (newRow) row.replaceWith(newRow);
+      });
+    }).catch(function() {
+      message.textContent = "Could not update the link.";
+    });
+  });
+
+  return row;
+}
+
+function fetchAnonLinkRow(entry) {
+  return fetch("/api/links/" + encodeURIComponent(entry.id) + "/stats?secret=" + encodeURIComponent(entry.secret), {
+    headers: { "Accept": "application/json" }
+  }).then(function(res) {
+    if (!res.ok) {
+      removeAnonLink(entry.id);
+      return null;
+    }
+    return res.json().then(function(data) {
+      return renderMyLinkRow(entry, data);
+    });
+  }).catch(function() {
+    return null;
+  });
+}
+
+function maybeShowEmptyMyLinks() {
+  const root = document.getElementById("my-links-root");
+  if (!root) return;
+  if (!root.querySelector(".my-link-row")) {
+    root.innerHTML = '<p class="my-links-empty">You haven\'t created any links on this device yet. <a href="/">Shorten one &rarr;</a></p>';
+  }
+}
+
+function renderMyLinksPage() {
+  const root = document.getElementById("my-links-root");
+  if (!root) return;
+  const entries = getAnonLinks().slice().reverse();
+  if (!entries.length) {
+    root.innerHTML = '<p class="my-links-empty">You haven\'t created any links on this device yet. <a href="/">Shorten one &rarr;</a></p>';
+    return;
+  }
+  Promise.all(entries.map(fetchAnonLinkRow)).then(function(rows) {
+    root.innerHTML = "";
+    rows.filter(Boolean).forEach(function(row) {
+      root.appendChild(row);
+    });
+    maybeShowEmptyMyLinks();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  if (document.querySelector("[data-load-my-links]")) {
+    renderMyLinksPage();
+  }
+});

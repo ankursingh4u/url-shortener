@@ -197,6 +197,16 @@ async function find(match) {
   return link;
 }
 
+// minimal lookup used only to authorize edit/delete/stats access
+// (ownership via user_id, or via secret for anonymously-created links)
+// never exposes "secret" through the normal `selectable` fields used elsewhere
+async function findAuth(match) {
+  return knex("links")
+    .select("id", "uuid", "user_id", "secret")
+    .where(normalizeMatch(match))
+    .first();
+}
+
 async function create(params) {
   let encryptedPassword = null;
   
@@ -215,7 +225,8 @@ async function create(params) {
       address: params.address,
       description: params.description || null,
       expire_in: params.expire_in || null,
-      target: params.target
+      target: params.target,
+      secret: params.secret || null
     },
     "*"
   );
@@ -300,6 +311,7 @@ module.exports = {
   batchRemove,
   create,
   find,
+  findAuth,
   get,
   getAdmin,
   incrementVisit,

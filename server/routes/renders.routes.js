@@ -68,9 +68,16 @@ router.get(
 
 router.get(
   "/stats",
-  asyncHandler(auth.jwtPage),
+  asyncHandler(auth.jwtLoosePage),
   asyncHandler(locals.user),
   asyncHandler(renders.stats)
+);
+
+router.get(
+  "/my-links",
+  asyncHandler(auth.jwtLoosePage),
+  asyncHandler(locals.user),
+  asyncHandler(renders.myLinks)
 );
 
 router.get(
