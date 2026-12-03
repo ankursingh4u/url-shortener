@@ -1609,19 +1609,25 @@ table .short-link-wrapper { display: flex; align-items: center; }
 #main-table-wrapper table tr.edit label:first-child { margin-left: 0; }
 #main-table-wrapper table tr.edit label:last-child { margin-right: 0; }
 
-#main-table-wrapper table tr.edit input {
+#main-table-wrapper table tr.edit input,
+#main-table-wrapper table tr.edit select {
   height: 44px;
   padding: 0 1.5rem;
   font-size: 15px;
 }
 
 #main-table-wrapper table tr.edit input,
+#main-table-wrapper table tr.edit select,
 #main-table-wrapper table tr.edit input + p {
   width: 240px;
   max-width: 100%;
   font-size: 14px;
   text-wrap: wrap;
   text-align: left;
+}
+
+#main-table-wrapper table tr.edit select + input {
+  margin-top: 0.5rem;
 }
 
 #main-table-wrapper table tr.edit input[name="target"],

@@ -65,12 +65,27 @@
         </label>
         <label class="{{#if errors.expire_in}}error{{/if}}">
           Expire in:
-          <input 
+          <select
+            id="edit-expire_in-select-{{id}}"
+            onchange="handleExpireInChange(this)"
+            hx-preserve="true"
+          >
+            <option value="" {{#unless relative_expire_in}}selected{{/unless}}>No change</option>
+            <option value="10 minutes">10 minutes</option>
+            <option value="1 hour">1 hour</option>
+            <option value="6 hours">6 hours</option>
+            <option value="1 day">1 day</option>
+            <option value="7 days">7 days</option>
+            <option value="30 days">30 days</option>
+            <option value="custom" {{#if relative_expire_in}}selected{{/if}}>Custom&hellip;</option>
+          </select>
+          <input
             id="edit-expire_in-{{id}}"
-            name="expire_in" 
-            type="text" 
-            placeholder="2 minutes/hours/days"
+            name="expire_in"
+            type="text"
+            placeholder="e.g. 45 minutes, 3 weeks"
             value="{{relative_expire_in}}"
+            class="{{#unless relative_expire_in}}hidden{{/unless}}"
             hx-preserve="true"
           />
           {{#if errors.expire_in}}<p class="error">{{errors.expire_in}}</p>{{/if}}
