@@ -2,6 +2,7 @@
   <div class="logo-wrapper">
     <a class="logo nav" href="/" title="Homepage">
       <img src="/images/logo.png" alt="logo" width="18" height="24" />
+      {{site_name}}
     </a>
     {{#if report_email}}
       <ul class="logo-links">
@@ -21,14 +22,12 @@
             My Links
           </a>
         </li>
-        {{#unless hide_login_nav_button}}
-          {{#unless login_disabled}}
-            <li>
-              <a class="button primary" href="/login" title="Log in or sign up">
-                Log in / Sign up
-              </a>
-            </li>
-          {{/unless}}
+        {{#unless login_disabled}}
+          <li>
+            <a class="button primary" href="/login" title="Log in or sign up">
+              Log in / Sign up
+            </a>
+          </li>
         {{/unless}}
       {{/unless}}
       {{#if user}}

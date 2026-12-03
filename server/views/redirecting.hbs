@@ -1,0 +1,28 @@
+{{> header}}
+<section id="redirecting" class="section-container">
+  <h2>
+    Redirecting in <span id="redirect-countdown">{{seconds}}</span> seconds&hellip;
+  </h2>
+  <p class="redirect-target">
+    <a href="{{target}}">{{target}}</a>
+  </p>
+  <div class="redirect-ad-slot">
+    Ad space
+  </div>
+</section>
+{{> footer}}
+<script>
+  (function() {
+    var seconds = {{seconds}};
+    var countdownEl = document.getElementById("redirect-countdown");
+    var target = {{{json target}}};
+    var timer = setInterval(function() {
+      seconds -= 1;
+      if (countdownEl) countdownEl.textContent = Math.max(seconds, 0);
+      if (seconds <= 0) {
+        clearInterval(timer);
+        window.location.href = target;
+      }
+    }, 1000);
+  })();
+</script>

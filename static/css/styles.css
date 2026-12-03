@@ -2466,3 +2466,28 @@ svg.map path.active { stroke: hsl(261, 46%, 50%); stroke-width: 1.5; }
   font-size: 0.85rem;
   color: var(--secondary-text-color);
 }
+
+/* REDIRECT INTERSTITIAL */
+
+#redirecting .redirect-target {
+  word-break: break-all;
+  color: var(--secondary-text-color);
+}
+
+#redirecting .redirect-target a {
+  color: var(--color-primary);
+}
+
+.redirect-ad-slot {
+  margin-top: 1.5rem;
+  width: 100%;
+  max-width: 500px;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--secondary-text-color);
+  border-radius: 8px;
+  color: var(--secondary-text-color);
+  font-size: 0.85rem;
+}

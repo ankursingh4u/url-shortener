@@ -30,6 +30,16 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+const REDIRECT_INTERSTITIAL_SECONDS = 5;
+
+// free/anonymous links show a short redirect page (future: ad slot) before
+// sending visitors on; links owned by a premium account skip straight through
+async function isPremiumOwnedLink(link) {
+  if (!link.user_id) return false;
+  const owner = await query.user.find({ id: link.user_id });
+  return !!(owner && owner.is_premium);
+}
+
 function getProvidedSecret(req) {
   return (req.body && req.body.secret) || (req.query && req.query.secret) || null;
 }
@@ -578,7 +588,18 @@ async function redirect(req, res, next) {
     });
   }
 
-  // 8. Redirect to target
+  // 8. Redirect to target - free/anonymous links go through a short
+  // interstitial first (a future ad slot); premium-owned links, bots, and
+  // non-browser/API clients skip straight through
+  if (!isBot && req.isHTML && !(await isPremiumOwnedLink(link))) {
+    res.render("redirecting", {
+      title: "Redirecting...",
+      target: link.target,
+      seconds: REDIRECT_INTERSTITIAL_SECONDS,
+    });
+    return;
+  }
+
   return res.redirect(link.target);
 };
 

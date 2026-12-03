@@ -15,9 +15,6 @@ const env = require("../env");
 const dnsLookup = promisify(dns.lookup);
 
 const checkUser = (value, { req }) => !!req.user;
-// Custom alias and password should follow the same anonymous-access policy as link
-// creation itself (DISALLOW_ANONYMOUS_LINKS), instead of unconditionally requiring a login.
-const checkUserOrAnonymousAllowed = (value, { req }) => !!req.user || !env.DISALLOW_ANONYMOUS_LINKS;
 const sanitizeCheckbox = value => value === true || value === "on" || value;
 
 const createLink = [
@@ -35,14 +32,14 @@ const createLink = [
     .withMessage(`${env.DEFAULT_DOMAIN} URLs are not allowed.`),
   body("password")
     .optional({ nullable: true, checkFalsy: true })
-    .custom(checkUserOrAnonymousAllowed)
+    .custom(checkUser)
     .withMessage("Only users can use this field.")
     .isString()
     .isLength({ min: 3, max: 64 })
     .withMessage("Password length must be between 3 and 64."),
   body("customurl")
     .optional({ nullable: true, checkFalsy: true })
-    .custom(checkUserOrAnonymousAllowed)
+    .custom(checkUser)
     .withMessage("Only users can use this field.")
     .isString()
     .trim()
@@ -114,11 +111,15 @@ const editLink = [
     .withMessage(`${env.DEFAULT_DOMAIN} URLs are not allowed.`),
   body("password")
     .optional({ nullable: true, checkFalsy: true })
+    .custom(checkUser)
+    .withMessage("Only users can use this field.")
     .isString()
     .isLength({ min: 3, max: 64 })
     .withMessage("Password length must be between 3 and 64."),
   body("address")
     .optional({ checkFalsy: true, nullable: true })
+    .custom(checkUser)
+    .withMessage("Only users can use this field.")
     .isString()
     .trim()
     .isLength({ min: 1, max: 64 })
