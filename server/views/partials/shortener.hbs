@@ -126,12 +126,27 @@
       <div class="advanced-input-wrapper">
         <label class="expire-in {{#if errors.expire_in}}error{{/if}}">
           Expire in:
-          <input 
-            type="text" 
-            id="expire_in" 
-            name="expire_in" 
-            placeholder="2 minutes/hours/days" 
-            hx-preserve="true" 
+          <select
+            id="expire_in_select"
+            hx-preserve="true"
+            onchange="handleExpireInChange(this)"
+          >
+            <option value="">No expiration</option>
+            <option value="10 minutes">10 minutes</option>
+            <option value="1 hour">1 hour</option>
+            <option value="6 hours">6 hours</option>
+            <option value="1 day">1 day</option>
+            <option value="7 days">7 days</option>
+            <option value="30 days">30 days</option>
+            <option value="custom">Custom&hellip;</option>
+          </select>
+          <input
+            type="text"
+            id="expire_in"
+            name="expire_in"
+            placeholder="e.g. 45 minutes, 3 weeks"
+            class="hidden"
+            hx-preserve="true"
           />
           {{#if errors.expire_in}}<p class="error">{{errors.expire_in}}</p>{{/if}}
         </label>

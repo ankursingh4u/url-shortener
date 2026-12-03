@@ -84,6 +84,22 @@ function formatDateHour(selector) {
   element.textContent = date.getHours() + ":" + date.getMinutes();
 }
 
+// expire-in preset picker: keeps the real "expire_in" text input (what actually
+// gets submitted) in sync with a friendlier dropdown, revealing free text only
+// when "Custom..." is chosen
+function handleExpireInChange(select) {
+  const input = select.parentElement.querySelector('input[name="expire_in"]');
+  if (!input) return;
+  if (select.value === "custom") {
+    input.classList.remove("hidden");
+    input.value = "";
+    input.focus();
+  } else {
+    input.classList.add("hidden");
+    input.value = select.value;
+  }
+}
+
 // show QR code
 function handleQRCode(element, id) {
   const dialog = document.getElementById(id);
@@ -464,7 +480,19 @@ function renderMyLinkRow(entry, data) {
       <label>Target<input type="text" name="target" value="${escapeHTML(data.target)}" /></label>
       <label>Custom address<input type="text" name="address" placeholder="${escapeHTML(entry.id)}" /></label>
       <label>Password (leave blank to keep)<input type="password" name="password" autocomplete="new-password" /></label>
-      <label>Expire in<input type="text" name="expire_in" placeholder="e.g. 7 days" /></label>
+      <label>Expire in
+        <select onchange="handleExpireInChange(this)">
+          <option value="">No change</option>
+          <option value="10 minutes">10 minutes</option>
+          <option value="1 hour">1 hour</option>
+          <option value="6 hours">6 hours</option>
+          <option value="1 day">1 day</option>
+          <option value="7 days">7 days</option>
+          <option value="30 days">30 days</option>
+          <option value="custom">Custom&hellip;</option>
+        </select>
+        <input type="text" name="expire_in" placeholder="e.g. 45 minutes, 3 weeks" class="hidden" />
+      </label>
       <label>Description<input type="text" name="description" /></label>
       <button type="submit" class="myk-btn myk-btn-primary">Save changes</button>
       <p class="my-link-edit-message"></p>

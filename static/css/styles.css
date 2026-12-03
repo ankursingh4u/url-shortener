@@ -2454,12 +2454,17 @@ svg.map path.active { stroke: hsl(261, 46%, 50%); stroke-width: 1.5; }
   font-weight: 700;
 }
 
-.my-link-edit-form input {
+.my-link-edit-form input,
+.my-link-edit-form select {
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   border: 1px solid var(--bg-color);
   background: var(--bg-color);
   font-weight: 400;
+}
+
+.my-link-edit-form select + input {
+  margin-top: 0.5rem;
 }
 
 .my-link-edit-message {
