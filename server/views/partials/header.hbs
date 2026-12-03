@@ -27,12 +27,14 @@
             My Links
           </a>
         </li>
-        {{#unless login_disabled}}
-          <li>
-            <a class="button primary" href="/login" title="Log in or sign up">
-              Log in / Sign up
-            </a>
-          </li>
+        {{#unless hide_login_nav_button}}
+          {{#unless login_disabled}}
+            <li>
+              <a class="button primary" href="/login" title="Log in or sign up">
+                Log in / Sign up
+              </a>
+            </li>
+          {{/unless}}
         {{/unless}}
       {{/unless}}
       {{#if user}}
