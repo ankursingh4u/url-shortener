@@ -8,10 +8,39 @@
     of your links.
   </p>
 
-  <h4>Base URL</h4>
-  <pre><code>https://{{default_domain}}/api</code></pre>
+  <nav class="api-toc">
+    <a href="#quickstart">Quickstart</a>
+    <a href="#base-url">Base URL</a>
+    <a href="#auth">Authentication</a>
+    <a href="#create">Create a link</a>
+    <a href="#list">List links</a>
+    <a href="#stats">Get stats</a>
+    <a href="#update">Update a link</a>
+    <a href="#delete">Delete a link</a>
+    <a href="#status-codes">Status codes</a>
+    <a href="#errors">Errors</a>
+    <a href="#limits">Rate limits &amp; fair use</a>
+  </nav>
 
-  <h4>Authentication</h4>
+  <h4 id="quickstart">Quickstart</h4>
+  <p>Shorten a link with one request, no account or API key required:</p>
+  <pre><code>curl -X POST https://{{default_domain}}/api/v2/links \
+  -H "Content-Type: application/json" \
+  -d '{"target": "https://example.com/a-very-long-url"}'</code></pre>
+  <p>Same thing from JavaScript:</p>
+  <pre><code>const res = await fetch("https://{{default_domain}}/api/v2/links", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ target: "https://example.com/a-very-long-url" }),
+});
+const link = await res.json();
+console.log(link.link); // https://{{default_domain}}/xY7pQ2</code></pre>
+
+  <h4 id="base-url">Base URL</h4>
+  <pre><code>https://{{default_domain}}/api</code></pre>
+  <p><code>/api/v2</code> also works and is equivalent &mdash; use whichever you prefer.</p>
+
+  <h4 id="auth">Authentication</h4>
   <p>
     You don't need an API key to shorten a basic link. To manage links tied to
     your account (custom alias, password-protected links, editing, deleting),
@@ -22,10 +51,11 @@
   <p>
     Guest (not logged in) links instead return a one-time <code>secret</code> in
     the creation response. Keep it &mdash; it's the only way to edit, view stats
-    for, or delete that link later, since there's no account tied to it.
+    for, or delete that link later, since there's no account tied to it. There's
+    no way to recover a lost guest secret, so save it immediately.
   </p>
 
-  <div class="endpoint">
+  <div class="endpoint" id="create">
     <h4><span class="method post">POST</span> /api/v2/links</h4>
     <p>Create a new short link.</p>
     <p><strong>Body (JSON)</strong></p>
@@ -39,11 +69,7 @@
         <tr><td><code>description</code></td><td>No</td><td>A note shown in your link list.</td></tr>
       </tbody>
     </table>
-    <p><strong>Example</strong></p>
-    <pre><code>curl -X POST https://{{default_domain}}/api/v2/links \
-  -H "Content-Type: application/json" \
-  -d '{"target": "https://example.com/a-very-long-url"}'</code></pre>
-    <p><strong>Response</strong></p>
+    <p><strong>Response</strong> <span class="status-badge">201 Created</span></p>
     <pre><code>{
   "id": "abc123",
   "address": "xY7pQ2",
@@ -53,47 +79,83 @@
 }</code></pre>
   </div>
 
-  <div class="endpoint">
+  <div class="endpoint" id="list">
     <h4><span class="method get">GET</span> /api/v2/links</h4>
-    <p>List your account's links. Requires <code>X-API-KEY</code> or a logged-in session.</p>
+    <p>List your account's links. Requires <code>X-API-KEY</code> or a logged-in session &mdash; there's no listing endpoint for guest links, since they aren't tied to an account.</p>
+    <p><strong>Query parameters</strong></p>
+    <table>
+      <thead><tr><th>Param</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>limit</code></td><td>10</td><td>Results per page, max 50.</td></tr>
+        <tr><td><code>skip</code></td><td>0</td><td>Results to skip, for pagination.</td></tr>
+        <tr><td><code>search</code></td><td>&mdash;</td><td>Filter by target URL or description.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>curl https://{{default_domain}}/api/v2/links?limit=20&skip=0 \
+  -H "X-API-KEY: your-api-key-here"</code></pre>
   </div>
 
-  <div class="endpoint">
+  <div class="endpoint" id="stats">
     <h4><span class="method get">GET</span> /api/v2/links/:id/stats</h4>
     <p>
-      Get click analytics for a link (total visits, referrers, countries, devices).
+      Get click analytics for a link: total visits, referrers, countries, browsers and OS, broken down by day.
       Owners pass <code>X-API-KEY</code>; guests pass their link's secret as
       <code>?secret=...</code>.
     </p>
     <pre><code>curl https://{{default_domain}}/api/v2/links/abc123/stats?secret=YOUR_SECRET</code></pre>
   </div>
 
-  <div class="endpoint">
+  <div class="endpoint" id="update">
     <h4><span class="method patch">PATCH</span> /api/v2/links/:id</h4>
     <p>
-      Update a link's description or expiry. Owners pass <code>X-API-KEY</code>;
-      guests pass <code>{"secret": "YOUR_SECRET"}</code> in the body.
+      Update a link. Guests may change <code>description</code> and <code>expire_in</code> only;
+      custom alias and password require an account. Owners pass <code>X-API-KEY</code>;
+      guests pass <code>{"secret": "YOUR_SECRET"}</code> in the body alongside the fields to change.
     </p>
+    <pre><code>curl -X PATCH https://{{default_domain}}/api/v2/links/abc123 \
+  -H "Content-Type: application/json" \
+  -d '{"secret": "YOUR_SECRET", "description": "updated note"}'</code></pre>
   </div>
 
-  <div class="endpoint">
+  <div class="endpoint" id="delete">
     <h4><span class="method delete">DELETE</span> /api/v2/links/:id</h4>
     <p>
       Delete a link. Owners pass <code>X-API-KEY</code>; guests pass
-      <code>?secret=YOUR_SECRET</code>.
+      <code>?secret=YOUR_SECRET</code>. Deletion is immediate and can't be undone.
     </p>
+    <pre><code>curl -X DELETE "https://{{default_domain}}/api/v2/links/abc123?secret=YOUR_SECRET"</code></pre>
   </div>
 
-  <h4>Errors</h4>
+  <h4 id="status-codes">Status codes</h4>
+  <table>
+    <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>200</td><td>OK &mdash; request succeeded.</td></tr>
+      <tr><td>201</td><td>Created &mdash; link created successfully.</td></tr>
+      <tr><td>400</td><td>Bad request &mdash; missing or invalid field, see the error message.</td></tr>
+      <tr><td>401</td><td>Unauthorized &mdash; missing/invalid API key or secret.</td></tr>
+      <tr><td>404</td><td>Not found &mdash; the link doesn't exist or was deleted.</td></tr>
+      <tr><td>429</td><td>Too many requests &mdash; you're being rate limited, slow down.</td></tr>
+    </tbody>
+  </table>
+
+  <h4 id="errors">Errors</h4>
   <p>
-    Errors are returned as JSON with an HTTP error status and a human-readable
+    Errors are returned as JSON with a matching HTTP status and a human-readable
     message:
   </p>
   <pre><code>{ "error": "Link not found." }</code></pre>
 
+  <h4 id="limits">Rate limits &amp; fair use</h4>
+  <p>
+    The API is free to use for normal traffic. We may throttle or block API keys
+    and IPs that send abusive or excessive volume. If you need higher limits for
+    a legitimate use case, reach out &mdash; see the contact link in the footer.
+  </p>
+
   <h4>Need help?</h4>
   <p>
-    Questions about the API or hitting a limit you need raised? See the
+    Questions about the API or something not covered here? See the
     <a href="/terms">Terms of Service</a> or use the contact link in the footer.
   </p>
 </section>

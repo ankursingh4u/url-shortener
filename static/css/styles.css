@@ -2558,6 +2558,33 @@ svg.map path.active { stroke: hsl(261, 46%, 50%); stroke-width: 1.5; }
 
 #api-docs .endpoint h4 { margin-top: 0; }
 
+#api-docs .api-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  margin: 1rem 0;
+  padding: 1rem;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px var(--table-shadow-color);
+}
+
+#api-docs .api-toc a {
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+#api-docs .api-toc a:hover { text-decoration: underline; }
+
+#api-docs .status-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: hsl(130, 58%, 35%);
+}
+
 #api-docs .method {
   display: inline-block;
   font-size: 0.75rem;
