@@ -6,8 +6,38 @@ const asyncHandler = require("../utils/asyncHandler");
 const locals = require("../handlers/locals.handler");
 const auth = require("../handlers/auth.handler");
 const env = require("../env");
+const utils = require("../utils");
 
 const router = Router();
+
+router.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send(
+    [
+      "User-agent: *",
+      "Allow: /",
+      "Disallow: /settings",
+      "Disallow: /admin",
+      "Disallow: /my-links",
+      "Disallow: /api/",
+      "",
+      `Sitemap: ${utils.getSiteURL()}/sitemap.xml`,
+      "",
+    ].join("\n")
+  );
+});
+
+router.get("/sitemap.xml", (req, res) => {
+  const siteURL = utils.getSiteURL();
+  const pages = ["/", "/api-docs", "/terms", "/privacy", "/login"];
+  const urlset = pages
+    .map((page) => `  <url><loc>${siteURL}${page}</loc></url>`)
+    .join("\n");
+  res
+    .type("application/xml")
+    .send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlset}\n</urlset>`
+    );
+});
 
 // pages
 router.get(
@@ -130,6 +160,20 @@ router.get(
   asyncHandler(auth.jwtLoosePage),
   asyncHandler(locals.user),
   asyncHandler(renders.terms)
+);
+
+router.get(
+  "/privacy",
+  asyncHandler(auth.jwtLoosePage),
+  asyncHandler(locals.user),
+  asyncHandler(renders.privacy)
+);
+
+router.get(
+  "/api-docs",
+  asyncHandler(auth.jwtLoosePage),
+  asyncHandler(locals.user),
+  asyncHandler(renders.apiDocs)
 );
 
 // partial renders

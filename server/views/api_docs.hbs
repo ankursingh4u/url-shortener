@@ -1,0 +1,100 @@
+{{> header}}
+<section id="api-docs" class="section-container api-docs">
+  <h3>{{site_name}} API Documentation</h3>
+  <p>
+    {{site_name}} has a simple REST API for creating and managing short links.
+    Anyone can create a basic short link without an account &mdash; sign up for
+    free to unlock custom aliases, passwords, expiry dates and full management
+    of your links.
+  </p>
+
+  <h4>Base URL</h4>
+  <pre><code>https://{{default_domain}}/api</code></pre>
+
+  <h4>Authentication</h4>
+  <p>
+    You don't need an API key to shorten a basic link. To manage links tied to
+    your account (custom alias, password-protected links, editing, deleting),
+    generate an API key from your
+    <a href="/settings">Settings</a> page and send it on every request as a header:
+  </p>
+  <pre><code>X-API-KEY: your-api-key-here</code></pre>
+  <p>
+    Guest (not logged in) links instead return a one-time <code>secret</code> in
+    the creation response. Keep it &mdash; it's the only way to edit, view stats
+    for, or delete that link later, since there's no account tied to it.
+  </p>
+
+  <div class="endpoint">
+    <h4><span class="method post">POST</span> /api/v2/links</h4>
+    <p>Create a new short link.</p>
+    <p><strong>Body (JSON)</strong></p>
+    <table>
+      <thead><tr><th>Field</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>target</code></td><td>Yes</td><td>The long URL to shorten.</td></tr>
+        <tr><td><code>customurl</code></td><td>Account only</td><td>A custom alias instead of a random one.</td></tr>
+        <tr><td><code>password</code></td><td>Account only</td><td>Require a password before redirecting.</td></tr>
+        <tr><td><code>expire_in</code></td><td>No</td><td>Relative expiry, e.g. <code>"1 day"</code>, <code>"2 weeks"</code>.</td></tr>
+        <tr><td><code>description</code></td><td>No</td><td>A note shown in your link list.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Example</strong></p>
+    <pre><code>curl -X POST https://{{default_domain}}/api/v2/links \
+  -H "Content-Type: application/json" \
+  -d '{"target": "https://example.com/a-very-long-url"}'</code></pre>
+    <p><strong>Response</strong></p>
+    <pre><code>{
+  "id": "abc123",
+  "address": "xY7pQ2",
+  "link": "https://{{default_domain}}/xY7pQ2",
+  "target": "https://example.com/a-very-long-url",
+  "secret": "only returned once, for guest links"
+}</code></pre>
+  </div>
+
+  <div class="endpoint">
+    <h4><span class="method get">GET</span> /api/v2/links</h4>
+    <p>List your account's links. Requires <code>X-API-KEY</code> or a logged-in session.</p>
+  </div>
+
+  <div class="endpoint">
+    <h4><span class="method get">GET</span> /api/v2/links/:id/stats</h4>
+    <p>
+      Get click analytics for a link (total visits, referrers, countries, devices).
+      Owners pass <code>X-API-KEY</code>; guests pass their link's secret as
+      <code>?secret=...</code>.
+    </p>
+    <pre><code>curl https://{{default_domain}}/api/v2/links/abc123/stats?secret=YOUR_SECRET</code></pre>
+  </div>
+
+  <div class="endpoint">
+    <h4><span class="method patch">PATCH</span> /api/v2/links/:id</h4>
+    <p>
+      Update a link's description or expiry. Owners pass <code>X-API-KEY</code>;
+      guests pass <code>{"secret": "YOUR_SECRET"}</code> in the body.
+    </p>
+  </div>
+
+  <div class="endpoint">
+    <h4><span class="method delete">DELETE</span> /api/v2/links/:id</h4>
+    <p>
+      Delete a link. Owners pass <code>X-API-KEY</code>; guests pass
+      <code>?secret=YOUR_SECRET</code>.
+    </p>
+  </div>
+
+  <h4>Errors</h4>
+  <p>
+    Errors are returned as JSON with an HTTP error status and a human-readable
+    message:
+  </p>
+  <pre><code>{ "error": "Link not found." }</code></pre>
+
+  <h4>Need help?</h4>
+  <p>
+    Questions about the API or hitting a limit you need raised? See the
+    <a href="/terms">Terms of Service</a> or use the contact link in the footer.
+  </p>
+</section>
+{{> footer}}

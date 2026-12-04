@@ -2502,3 +2502,104 @@ svg.map path.active { stroke: hsl(261, 46%, 50%); stroke-width: 1.5; }
   color: var(--secondary-text-color);
   font-size: 0.85rem;
 }
+
+/* STATIC CONTENT PAGES (terms, privacy, API docs) */
+
+#terms, #privacy, #api-docs {
+  max-width: 720px;
+  width: 100%;
+  padding: 0 16px 3rem;
+}
+
+#terms h3, #privacy h3, #api-docs h3 {
+  margin-top: 1rem;
+}
+
+#terms h4, #privacy h4, #api-docs h4 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+#terms p, #privacy p, #api-docs p {
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+#privacy p.small {
+  color: var(--secondary-text-color);
+  font-size: 0.8rem;
+}
+
+#api-docs pre {
+  width: 100%;
+  background-color: hsl(200, 20%, 16%);
+  color: hsl(200, 20%, 92%);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+#api-docs :not(pre) > code {
+  background-color: var(--table-bg-color);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85em;
+}
+
+#api-docs .endpoint {
+  width: 100%;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px var(--table-shadow-color);
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+#api-docs .endpoint h4 { margin-top: 0; }
+
+#api-docs .method {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: bold;
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  margin-right: 0.5rem;
+  color: white;
+  vertical-align: middle;
+}
+
+#api-docs .method.get { background: hsl(207, 90%, 54%); }
+#api-docs .method.post { background: hsl(130, 58%, 40%); }
+#api-docs .method.patch { background: hsl(40, 90%, 45%); }
+#api-docs .method.delete { background: hsl(0, 78%, 50%); }
+
+#api-docs table {
+  display: table;
+  width: 100%;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: none;
+  text-align: left;
+  margin: 0.5rem 0 1rem;
+}
+
+#api-docs table th,
+#api-docs table td {
+  display: table-cell;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--table-tr-border-color);
+  overflow: visible;
+}
+
+#api-docs table thead {
+  display: table-header-group;
+}
+
+#api-docs table tbody {
+  display: table-row-group;
+}
+
+#api-docs table tr {
+  display: table-row;
+}

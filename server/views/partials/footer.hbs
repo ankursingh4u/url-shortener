@@ -2,13 +2,17 @@
   <p>
     &copy; {{site_name}}
     <span>|</span>
+    <a href="/api-docs" title="API Documentation">API Docs</a>
+    <span>|</span>
     <a href="/terms" title="Terms of Service">Terms of Service</a>
-    {{#if report_email}} 
+    <span>|</span>
+    <a href="/privacy" title="Privacy Policy">Privacy Policy</a>
+    {{#if report_email}}
      <span>|</span>
      <a href="/report" title="Report abuse">Report Abuse</a>
     {{/if}}
     {{#if contact_email}}
-      <span>|</span> 
+      <span>|</span>
       <button class="link" hx-get="/get-support-email" hx-swap="outerHTML">
         <span>{{> icons/spinner}}</span>
         Contact us

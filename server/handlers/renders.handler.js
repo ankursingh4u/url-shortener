@@ -139,6 +139,18 @@ async function terms(req, res) {
   });
 }
 
+async function privacy(req, res) {
+  res.render("privacy", {
+    title: "Privacy Policy",
+  });
+}
+
+async function apiDocs(req, res) {
+  res.render("api_docs", {
+    title: "API Documentation",
+  });
+}
+
 /**
 *
 * PARTIALS
@@ -336,6 +348,8 @@ module.exports = {
   report,
   resetPassword,
   resetPasswordSetNewPassword,
+  apiDocs,
+  privacy,
   settings,
   stats,
   terms,

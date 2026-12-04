@@ -1,10 +1,10 @@
 {
-  "name": "Kutt",
-  "short_name": "Kutt",
+  "name": "URL Shortener",
+  "short_name": "URL Shortener",
   "theme_color": "#f3f3f3",
   "background_color": "#f3f3f3",
   "display": "standalone",
-  "description": "Kutt.to is a free and open source URL shortener with custom domains and stats.",
+  "description": "Free, fast URL shortener with custom aliases, QR codes, click analytics and a public API.",
   "Scope": "/",
   "start_url": "/",
   "icons": [

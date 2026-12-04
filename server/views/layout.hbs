@@ -22,8 +22,21 @@
   <meta name="twitter:description" content="Free & Open Source Modern URL Shortener" />
   <meta name="twitter:image" content="https://{{default_domain}}/images/card.png" />
   <meta name="description" content="{{site_name}} is a free and open source URL shortener with custom domains and stats." />
+  <link rel="canonical" href="https://{{default_domain}}{{canonical_path}}" />
   <title>{{site_name}} | {{title}}</title>
   <link rel="stylesheet" href="/css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "{{site_name}}",
+    "url": "https://{{default_domain}}",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free URL shortener with custom aliases, QR codes, click analytics and a public API."
+  }
+  </script>
   {{#each custom_styles}}
     <link rel="stylesheet" href="/css/{{this}}">
   {{/each}}
