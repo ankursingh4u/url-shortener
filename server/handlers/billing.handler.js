@@ -3,16 +3,25 @@ const query = require("../queries");
 const utils = require("../utils");
 const env = require("../env");
 
-const { CustomError } = utils;
+function isStripeConfigured() {
+  return !!(stripe && env.STRIPE_PRICE_ID_PRO);
+}
 
-function assertConfigured() {
-  if (!stripe || !env.STRIPE_PRICE_ID_PRO) {
-    throw new CustomError("Billing isn't configured on this server yet.", 503);
-  }
+// TEMPORARY, pre-Stripe placeholder: with no payment provider wired up yet,
+// upgrade/downgrade just flips the flag directly so the buttons are usable
+// for demoing/testing the Pro experience. Once STRIPE_SECRET_KEY and
+// STRIPE_PRICE_ID_PRO are set, these same routes switch to real Stripe
+// Checkout/Billing Portal automatically -- no template or button changes needed.
+async function placeholderSetPremium(req, res, is_premium) {
+  await query.user.update({ id: req.user.id }, { is_premium });
+  res.redirect("/settings");
 }
 
 async function createCheckoutSession(req, res) {
-  assertConfigured();
+  if (!isStripeConfigured()) {
+    await placeholderSetPremium(req, res, true);
+    return;
+  }
 
   const siteURL = utils.getSiteURL();
 
@@ -30,7 +39,10 @@ async function createCheckoutSession(req, res) {
 }
 
 async function createPortalSession(req, res) {
-  assertConfigured();
+  if (!isStripeConfigured()) {
+    await placeholderSetPremium(req, res, false);
+    return;
+  }
 
   if (!req.user.stripe_customer_id) {
     res.redirect("/settings");
