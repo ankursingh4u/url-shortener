@@ -169,7 +169,7 @@ async function create(req, res) {
   if (tasks[1]) {
     const error = "Custom URL is already in use.";
     res.locals.errors = { customurl: error };
-    throw new CustomError(error);
+    throw new CustomError(error, 409);
   }
 
   // Create new link
@@ -208,7 +208,7 @@ async function edit(req, res) {
   const authLink = await query.link.findAuth({ uuid: req.params.id });
 
   if (!authLink || !isAuthorized(authLink, req)) {
-    throw new CustomError("Link was not found.");
+    throw new CustomError("Link was not found.", 404);
   }
 
   const link = await query.link.find({ uuid: req.params.id });
@@ -245,7 +245,7 @@ async function edit(req, res) {
   });
 
   if (!isChanged) {
-    throw new CustomError("Should at least update one field.");
+    throw new CustomError("Should at least update one field.", 400);
   }
 
   const { address, target, description, expire_in, password } = req.body;
@@ -267,7 +267,7 @@ async function edit(req, res) {
   if (tasks[0]) {
     const error = "Custom URL is already in use.";
     res.locals.errors = { address: error };
-    throw new CustomError("Custom URL is already in use.");
+    throw new CustomError("Custom URL is already in use.", 409);
   }
 
   // Update link
@@ -303,7 +303,7 @@ async function editAdmin(req, res) {
   });
 
   if (!link) {
-    throw new CustomError("Link was not found.");
+    throw new CustomError("Link was not found.", 404);
   }
 
   let isChanged = false;
@@ -338,7 +338,7 @@ async function editAdmin(req, res) {
   });
 
   if (!isChanged) {
-    throw new CustomError("Should at least update one field.");
+    throw new CustomError("Should at least update one field.", 400);
   }
 
   const { address, target, description, expire_in, password } = req.body;
@@ -360,7 +360,7 @@ async function editAdmin(req, res) {
   if (tasks[0]) {
     const error = "Custom URL is already in use.";
     res.locals.errors = { address: error };
-    throw new CustomError("Custom URL is already in use.");
+    throw new CustomError("Custom URL is already in use.", 409);
   }
 
   // Update link
@@ -393,7 +393,7 @@ async function remove(req, res) {
   const authLink = await query.link.findAuth({ uuid: req.params.id });
 
   if (!authLink || !isAuthorized(authLink, req)) {
-    throw new CustomError("Link was not found.");
+    throw new CustomError("Link was not found.", 404);
   }
 
   const { error, isRemoved, link } = await query.link.remove({
@@ -675,7 +675,7 @@ async function stats(req, res) {
       res.status(200).send("");
       return;
     }
-    throw new CustomError("Link could not be found.");
+    throw new CustomError("Link could not be found.", 404);
   }
 
   const link = await query.link.find({ uuid });
@@ -686,7 +686,7 @@ async function stats(req, res) {
       res.status(200).send("");
       return;
     }
-    throw new CustomError("Link could not be found.");
+    throw new CustomError("Link could not be found.", 404);
   }
 
   const stats = await query.visit.find({ link_id: link.id }, link.visit_count);
