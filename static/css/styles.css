@@ -2630,3 +2630,73 @@ svg.map path.active { stroke: hsl(261, 46%, 50%); stroke-width: 1.5; }
 #api-docs table tr {
   display: table-row;
 }
+
+/* PRICING */
+
+#pricing {
+  max-width: 820px;
+  width: 100%;
+  padding: 0 16px 3rem;
+}
+
+#pricing h3 { margin-top: 1rem; }
+
+#pricing p { color: var(--text-color); line-height: 1.6; }
+
+.pricing-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+
+.pricing-card {
+  flex: 1 1 260px;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px var(--table-shadow-color);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.pricing-card.featured {
+  box-shadow: 0 6px 20px var(--button-bg-primary-box-shadow-color);
+  border: 2px solid hsl(207, 90%, 61%);
+}
+
+.pricing-card h4 { margin: 0; }
+
+.pricing-card .price {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0.5rem 0 1rem;
+}
+
+.pricing-card .price span {
+  font-size: 1rem;
+  font-weight: normal;
+  color: var(--secondary-text-color);
+}
+
+.pricing-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  flex: 1 1 auto;
+}
+
+.pricing-card li {
+  padding: 0.35rem 0;
+  color: var(--text-color);
+}
+
+.pricing-card form { width: 100%; }
+
+.pricing-card .button,
+.pricing-card button {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+}

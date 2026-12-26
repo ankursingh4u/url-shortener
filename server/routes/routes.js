@@ -8,9 +8,11 @@ const health = require("./health.routes");
 const link = require("./link.routes");
 const user = require("./user.routes");
 const auth = require("./auth.routes");
+const billing = require("./billing.routes");
 
 const renderRouter = Router();
 renderRouter.use(renders);
+renderRouter.use("/billing", billing);
 
 const apiRouter = Router();
 apiRouter.use(locals.noLayout);

@@ -151,6 +151,12 @@ async function apiDocs(req, res) {
   });
 }
 
+async function pricing(req, res) {
+  res.render("pricing", {
+    title: "Pricing",
+  });
+}
+
 /**
 *
 * PARTIALS
@@ -349,6 +355,7 @@ module.exports = {
   resetPassword,
   resetPasswordSetNewPassword,
   apiDocs,
+  pricing,
   privacy,
   settings,
   stats,

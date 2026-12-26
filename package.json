@@ -55,7 +55,8 @@
     "passport-localapikey-update": "0.6.0",
     "pg": "8.13.1",
     "pg-query-stream": "4.7.1",
-    "rate-limit-redis": "4.2.0"
+    "rate-limit-redis": "4.2.0",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "2.4.2",

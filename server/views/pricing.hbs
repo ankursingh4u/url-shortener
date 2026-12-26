@@ -1,0 +1,52 @@
+{{> header}}
+<section id="pricing" class="section-container">
+  <h3>Pricing</h3>
+  <p>No tricks: unlimited short links on the free plan, forever. Pro just removes the ad.</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <h4>Free</h4>
+      <p class="price">$0<span>/mo</span></p>
+      <ul>
+        <li>Unlimited short links</li>
+        <li>No account required to shorten a link</li>
+        <li>Custom alias &amp; password-protected links (free account)</li>
+        <li>Full REST API access</li>
+        <li>Click analytics</li>
+        <li>Brief ad before redirect</li>
+      </ul>
+      {{#if user}}
+        <a class="button secondary" href="/my-links">Go to My Links</a>
+      {{else}}
+        <a class="button secondary" href="/login">Sign up free</a>
+      {{/if}}
+    </div>
+
+    <div class="pricing-card featured">
+      <h4>Pro</h4>
+      <p class="price">$4<span>/mo</span></p>
+      <ul>
+        <li>Everything in Free</li>
+        <li>No ad &mdash; instant redirects</li>
+        <li>Cancel anytime</li>
+      </ul>
+      {{#if user}}
+        {{#if user.is_premium}}
+          <a class="button primary" href="/settings">You're on Pro</a>
+        {{else}}
+          <form method="POST" action="/billing/checkout">
+            <button type="submit" class="primary">Upgrade to Pro</button>
+          </form>
+        {{/if}}
+      {{else}}
+        <a class="button primary" href="/login">Sign up to upgrade</a>
+      {{/if}}
+    </div>
+  </div>
+
+  <p>
+    Need something custom (higher volume, a team plan)? Use the contact link in
+    the footer.
+  </p>
+</section>
+{{> footer}}

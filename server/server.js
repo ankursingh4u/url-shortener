@@ -10,6 +10,7 @@ const hbs = require("hbs");
 
 const helpers = require("./handlers/helpers.handler");
 const renders = require("./handlers/renders.handler");
+const billing = require("./handlers/billing.handler");
 const asyncHandler = require("./utils/asyncHandler");
 const locals = require("./handlers/locals.handler");
 const links = require("./handlers/links.handler");
@@ -38,6 +39,15 @@ if (env.TRUST_PROXY) {
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cookieParser());
+
+// stripe needs the raw, unparsed body to verify the webhook signature,
+// so this must be registered before the global express.json() below
+app.post(
+  "/billing/webhook",
+  express.raw({ type: "application/json" }),
+  asyncHandler(billing.webhook)
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

@@ -28,7 +28,7 @@ router.get("/robots.txt", (req, res) => {
 
 router.get("/sitemap.xml", (req, res) => {
   const siteURL = utils.getSiteURL();
-  const pages = ["/", "/api-docs", "/terms", "/privacy", "/login"];
+  const pages = ["/", "/api-docs", "/pricing", "/terms", "/privacy", "/login"];
   const urlset = pages
     .map((page) => `  <url><loc>${siteURL}${page}</loc></url>`)
     .join("\n");
@@ -174,6 +174,13 @@ router.get(
   asyncHandler(auth.jwtLoosePage),
   asyncHandler(locals.user),
   asyncHandler(renders.apiDocs)
+);
+
+router.get(
+  "/pricing",
+  asyncHandler(auth.jwtLoosePage),
+  asyncHandler(locals.user),
+  asyncHandler(renders.pricing)
 );
 
 // partial renders

@@ -1,0 +1,26 @@
+<section id="billing-wrapper">
+  <h2>Billing</h2>
+  {{#if user.is_premium}}
+    <p>
+      You're on the <strong>Pro</strong> plan &mdash; visitors go straight to your
+      links' targets, no redirect ad.
+    </p>
+    <form method="GET" action="/billing/portal">
+      <button type="submit" class="secondary">
+        <span>{{> icons/cog}}</span>
+        Manage billing
+      </button>
+    </form>
+  {{else}}
+    <p>
+      You're on the <strong>Free</strong> plan &mdash; your links show a short ad
+      before redirecting. Upgrade to Pro ($4/mo) to remove it.
+    </p>
+    <form method="POST" action="/billing/checkout">
+      <button type="submit" class="primary">
+        <span>{{> icons/zap}}</span>
+        Upgrade to Pro
+      </button>
+    </form>
+  {{/if}}
+</section>
