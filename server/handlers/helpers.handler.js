@@ -51,6 +51,20 @@ function verify(req, res, next) {
   throw new CustomError(error, 400);
 }
 
+// using the API with an API key (as opposed to a logged-in browser session)
+// is a Pro feature; the website itself (anonymous or cookie-authenticated)
+// stays free regardless of this check
+function requirePremiumApiKey(req, res, next) {
+  const usedApiKey = !!req.headers["x-api-key"];
+  if (usedApiKey && req.user && !req.user.is_premium) {
+    throw new CustomError(
+      "API access requires a Pro subscription. Upgrade at /pricing.",
+      402
+    );
+  }
+  next();
+}
+
 function parseQuery(req, res, next) {
   const { admin } = req.user || {};
 
@@ -139,5 +153,6 @@ module.exports = {
   error,
   parseQuery,
   rateLimit,
+  requirePremiumApiKey,
   verify,
 }

@@ -1900,6 +1900,15 @@ form#delete-account.htmx-request .spinner { display: block; }
 .stats-nav button { margin-right: 0.75rem; }
 .stats-nav button:last-child { margin-right: 0; }
 
+.stats-upgrade-notice {
+  width: 100%;
+  padding: 0.5rem 1.5rem;
+  color: var(--secondary-text-color);
+  font-size: 0.85rem;
+}
+
+.stats-upgrade-notice a { color: var(--color-primary); }
+
 .stats-period {
   display: flex;
   flex-direction: column;
@@ -2692,7 +2701,12 @@ svg.map path.active { stroke: hsl(261, 46%, 50%); stroke-width: 1.5; }
   color: var(--text-color);
 }
 
+.pricing-card li.not-included {
+  color: var(--secondary-text-color);
+}
+
 .pricing-card form { width: 100%; }
+.pricing-card a.button + form { margin-top: 0.5rem; }
 
 .pricing-card .button,
 .pricing-card button {

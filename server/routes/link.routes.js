@@ -16,6 +16,7 @@ router.get(
   locals.viewTemplate("partials/links/table"),
   asyncHandler(auth.apikey),
   asyncHandler(auth.jwt),
+  helpers.requirePremiumApiKey,
   helpers.parseQuery,
   asyncHandler(link.get)
 );
@@ -37,6 +38,7 @@ router.post(
   locals.viewTemplate("partials/shortener"),
   asyncHandler(auth.apikey),
   asyncHandler(env.DISALLOW_ANONYMOUS_LINKS ? auth.jwt : auth.jwtLoose),
+  helpers.requirePremiumApiKey,
   locals.createLink,
   validators.createLink,
   asyncHandler(helpers.verify),
@@ -48,6 +50,7 @@ router.patch(
   locals.viewTemplate("partials/links/edit"),
   asyncHandler(auth.apikey),
   asyncHandler(auth.jwtLoose),
+  helpers.requirePremiumApiKey,
   locals.editLink,
   validators.editLink,
   asyncHandler(helpers.verify),
@@ -71,6 +74,7 @@ router.delete(
   locals.viewTemplate("partials/links/dialog/delete"),
   asyncHandler(auth.apikey),
   asyncHandler(auth.jwtLoose),
+  helpers.requirePremiumApiKey,
   validators.deleteLink,
   asyncHandler(helpers.verify),
   asyncHandler(link.remove)
@@ -92,6 +96,7 @@ router.get(
   locals.viewTemplate("partials/stats"),
   asyncHandler(auth.apikey),
   asyncHandler(auth.jwtLoose),
+  helpers.requirePremiumApiKey,
   validators.getStats,
   asyncHandler(helpers.verify),
   asyncHandler(link.stats)

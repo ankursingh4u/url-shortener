@@ -42,17 +42,22 @@ console.log(link.link); // https://{{default_domain}}/xY7pQ2</code></pre>
 
   <h4 id="auth">Authentication</h4>
   <p>
-    You don't need an API key to shorten a basic link. To manage links tied to
-    your account (custom alias, password-protected links, editing, deleting),
-    generate an API key from your
+    You don't need an API key to shorten a basic link &mdash; anonymous requests
+    work fine. Guest (not logged in) links return a one-time <code>secret</code>
+    in the creation response instead. Keep it &mdash; it's the only way to edit,
+    view stats for, or delete that link later, since there's no account tied to
+    it. There's no way to recover a lost guest secret, so save it immediately.
+  </p>
+  <p>
+    <strong>Calling the API with an API key is a Pro feature</strong> ($4/mo,
+    see <a href="/pricing">pricing</a>). Generate a key from your
     <a href="/settings">Settings</a> page and send it on every request as a header:
   </p>
   <pre><code>X-API-KEY: your-api-key-here</code></pre>
   <p>
-    Guest (not logged in) links instead return a one-time <code>secret</code> in
-    the creation response. Keep it &mdash; it's the only way to edit, view stats
-    for, or delete that link later, since there's no account tied to it. There's
-    no way to recover a lost guest secret, so save it immediately.
+    A free account can still log in and use the website normally (including
+    custom alias and password-protected links through the UI) &mdash; the API
+    key is only needed for calling these endpoints from your own code.
   </p>
 
   <div class="endpoint" id="create">

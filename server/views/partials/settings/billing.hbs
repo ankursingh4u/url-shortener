@@ -3,12 +3,12 @@
   {{#if user.is_premium}}
     <p>
       You're on the <strong>Pro</strong> plan &mdash; visitors go straight to your
-      links' targets, no redirect ad.
+      links' targets (no redirect ad), and you have full API and analytics access.
     </p>
     <form method="GET" action="/billing/portal">
       <button type="submit" class="secondary">
         <span>{{> icons/cog}}</span>
-        Manage billing
+        Manage billing (update card, downgrade, or cancel)
       </button>
     </form>
   {{else}}

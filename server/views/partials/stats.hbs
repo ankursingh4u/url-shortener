@@ -23,12 +23,18 @@
         Total views: <span class="total-number">{{link.visit_count}}</span>
       </p>
       <nav class="stats-nav">
-        <button type="button" class="nav" data-period="year" onclick="changeStatsPeriod(event)">Year</button>
-        <button type="button" class="nav" data-period="month" onclick="changeStatsPeriod(event)">Month</button>
+        <button type="button" class="nav" data-period="year" onclick="changeStatsPeriod(event)" {{#unless isPremium}}disabled="true" title="Upgrade to Pro for yearly history"{{/unless}}>Year</button>
+        <button type="button" class="nav" data-period="month" onclick="changeStatsPeriod(event)" {{#unless isPremium}}disabled="true" title="Upgrade to Pro for monthly history"{{/unless}}>Month</button>
         <button type="button" class="nav" data-period="week" onclick="changeStatsPeriod(event)">Week</button>
         <button type="button" class="nav" data-period="day" onclick="changeStatsPeriod(event)" disabled="true">Day</button>
       </nav>
     </div>
+    {{#unless isPremium}}
+      <p class="stats-upgrade-notice">
+        Free plan shows day &amp; week analytics only.
+        <a href="/pricing">Upgrade to Pro</a> for month/year history.
+      </p>
+    {{/unless}}
 
     <div class="stats-period">
       <h2 data-period="day"><span class="total-in-period">{{stats.lastDay.total}}</span> tracked visits in the last day.</h2>

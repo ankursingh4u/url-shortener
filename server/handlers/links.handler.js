@@ -44,6 +44,15 @@ function getProvidedSecret(req) {
   return (req.body && req.body.secret) || (req.query && req.query.secret) || null;
 }
 
+// free/guest links only get day/week analytics; month/year history is a Pro feature
+function limitStatsForFree(stats) {
+  return {
+    ...stats,
+    lastMonth: { stats: utils.getInitStats(), views: new Array(30).fill(0), total: 0 },
+    lastYear: { stats: utils.getInitStats(), views: new Array(12).fill(0), total: 0 },
+  };
+}
+
 // an authenticated owner (or admin) can always manage their link;
 // an anonymous link (no user_id) can be managed by whoever holds its secret
 function isAuthorized(link, req) {
@@ -689,24 +698,29 @@ async function stats(req, res) {
     throw new CustomError("Link could not be found.", 404);
   }
 
-  const stats = await query.visit.find({ link_id: link.id }, link.visit_count);
+  const rawStats = await query.visit.find({ link_id: link.id }, link.visit_count);
 
-  if (!stats) {
+  if (!rawStats) {
     throw new CustomError("Could not get the short link stats. Try again later.");
   }
+
+  const isPremium = await isPremiumOwnedLink(link);
+  const stats = isPremium ? rawStats : limitStatsForFree(rawStats);
 
   if (req.isHTML) {
     res.render("partials/stats", {
       link: utils.sanitize.link_html(link),
       stats,
       map,
+      isPremium,
     });
     return;
   }
 
   return res.status(200).send({
     ...stats,
-    ...utils.sanitize.link(link)
+    ...utils.sanitize.link(link),
+    limited: !isPremium,
   });
 };
 

@@ -1,7 +1,7 @@
 {{> header}}
 <section id="pricing" class="section-container">
   <h3>Pricing</h3>
-  <p>No tricks: unlimited short links on the free plan, forever. Pro just removes the ad.</p>
+  <p>Unlimited short links, forever, on the website &mdash; free or paid. Pro unlocks the API, full analytics history, and removes the ad.</p>
 
   <div class="pricing-grid">
     <div class="pricing-card">
@@ -11,9 +11,9 @@
         <li>Unlimited short links</li>
         <li>No account required to shorten a link</li>
         <li>Custom alias &amp; password-protected links (free account)</li>
-        <li>Full REST API access</li>
-        <li>Click analytics</li>
+        <li>Day &amp; week click analytics</li>
         <li>Brief ad before redirect</li>
+        <li class="not-included">No API access</li>
       </ul>
       {{#if user}}
         <a class="button secondary" href="/my-links">Go to My Links</a>
@@ -27,12 +27,17 @@
       <p class="price">$4<span>/mo</span></p>
       <ul>
         <li>Everything in Free</li>
+        <li>Full REST API access (with an API key)</li>
+        <li>Full analytics history (day/week/month/year)</li>
         <li>No ad &mdash; instant redirects</li>
         <li>Cancel anytime</li>
       </ul>
       {{#if user}}
         {{#if user.is_premium}}
           <a class="button primary" href="/settings">You're on Pro</a>
+          <form method="GET" action="/billing/portal">
+            <button type="submit" class="secondary">Manage / Downgrade</button>
+          </form>
         {{else}}
           <form method="POST" action="/billing/checkout">
             <button type="submit" class="primary">Upgrade to Pro</button>
